@@ -17,6 +17,7 @@
 #include <entity.h>
 #include <entities/droppedItem.h>
 #include <player.h>
+#include "items.h"
 
 struct GameData {
 	GameMap gameMap;
