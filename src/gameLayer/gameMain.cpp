@@ -148,6 +148,42 @@ bool updateGame()
 
 	gameData.camera.target = gameData.player.physics.transform.pos;
 
+	// clamp camera
+	{
+		float zoom = gameData.camera.zoom;
+
+		float screenWidth = GetScreenWidth();
+		float screenHeight = GetScreenHeight();
+
+		// half of the visible area (adjusted for zoom)
+		float halfViewWidth = (screenWidth * 0.5f) / zoom;
+		float halfViewHeight = (screenHeight * 0.5f) / zoom;
+
+		float minX = halfViewWidth;
+		float maxX = gameData.gameMap.w - halfViewWidth;
+		float minY = halfViewHeight;
+		float maxY = gameData.gameMap.h - halfViewHeight;
+
+		// if we zoom out a lot and the map (maxX) is smaller than the view (minX), we set the camera to the center of the world
+		// In this way we avoid too much empty space at the left.
+		if (maxX < minX) {
+			gameData.camera.target.x = gameData.gameMap.w * 0.5f;
+		}
+		else {
+			// if camera.target.x (the player) is less the minX, set it to minX.
+			// if camera.target.x (the player) is more than maxX, set it to maxX.
+			gameData.camera.target.x = Clamp(gameData.camera.target.x, minX, maxX); 
+		}
+		if (maxY < minY) {
+			gameData.camera.target.y = gameData.gameMap.h * 0.5f;
+		}
+		else {
+			// if camera.target.y (the player) is less the minY, set it to minY.
+			// if camera.target.y (the player) is more than maxY, set it to maxY.
+			gameData.camera.target.y = Clamp(gameData.camera.target.y, minY, maxY); 
+		}
+	}
+
 	std::ranlux24_base rng(std::random_device{}());
 	
 	// update all entities
