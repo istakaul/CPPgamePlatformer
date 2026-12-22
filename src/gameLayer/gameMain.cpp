@@ -18,6 +18,8 @@
 #include <entities/droppedItem.h>
 #include <player.h>
 #include "items.h"
+#include "settings.h"
+#include "audio.h"
 
 struct GameData {
 	GameMap gameMap;
@@ -60,6 +62,7 @@ void spawnDroppedItem(Vector2 position, int type) {
 
 bool initGame()
 {
+	Audio::init();
 	assetManager.loadAll();
 
 	gameData.gameMap.create(600, 300);
@@ -101,7 +104,7 @@ bool initGame()
 
 bool updateGame()
 {
-
+	Audio::update();
 	float deltaTime = GetFrameTime();
 	if (deltaTime > 1.f / 5) { deltaTime = 1.f / 5; } // limit deltaTime to a maximum of 1/5 seconds (200ms) to avoid large jumps
 
@@ -439,6 +442,15 @@ void showImgui(bool isShowImgui)
 			loadBlockDataFromFile(gameData.copyStructure.mapData,
 				gameData.copyStructure.w, gameData.copyStructure.h,
 				path.c_str());
+		}
+
+		ImGui::Separator();
+
+		ImGui::SliderFloat("master volume", &getSettings().masterVolume, 0, 1);
+		ImGui::SliderFloat("sound volume", &getSettings().soundsVolume, 0, 1);
+
+		if (ImGui::Button("Play sound")) {
+			Audio::playSound(Audio::placeBlock);
 		}
 
 
