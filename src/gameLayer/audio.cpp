@@ -1,4 +1,7 @@
 #include "audio.h"
+#include "audio.h"
+#include "audio.h"
+#include "audio.h"
 #include <raylib.h>
 #include <vector>
 #include <cmath>
@@ -15,9 +18,37 @@ namespace Audio {
 		loadAllMusicAndSounds();
 	}
 
+	std::vector<Music> allMusic;
+	int currentMusicPlaying = 0;
+
 	std::vector<Sound> allSounds;
 
 	void loadAllMusicAndSounds() {
+
+		// add an empty music at index 0
+		allMusic.push_back({});
+
+		auto loadMusic = [&](const char *path) {
+
+			Music m;
+
+			m = LoadMusicStream(path);
+
+			if (m.stream.buffer) {
+				m.looping = true;
+				allMusic.push_back(m);
+			}
+			else {
+				allMusic.push_back({});
+			}
+		};
+
+		loadMusic(RESOURCES_PATH "music/forest.ogg");
+		loadMusic(RESOURCES_PATH "music/desert.ogg");
+		loadMusic(RESOURCES_PATH "music/snow.ogg");
+		loadMusic(RESOURCES_PATH "music/cave.ogg");
+
+		permaAssertComment(allMusic.size() == MUSIC_COUNT, "Forgot to add a song here!");
 
 		auto loadSound = [&](const char *path) {
 			
@@ -42,8 +73,30 @@ namespace Audio {
 		permaAssertComment(allSounds.size() == SOUNDS_COUNT, "Forgot to add a sound here!");
 	}
 
-	void update() {
+	void playMusic(int index)
+	{
+		if (allMusic.size() <= index) { return; }
+		if (currentMusicPlaying == index) { return; }
 
+		StopMusicStream(allMusic[currentMusicPlaying]);
+		
+		allMusic[index].looping = true;
+		PlayMusicStream(allMusic[index]);
+		SetMusicVolume(allMusic[index], std::pow(getSettings().musicVolume * getSettings().masterVolume, 1.0));
+
+		currentMusicPlaying = index;
+	}
+
+	void update() {
+		if (!isMusicPlaying()) {
+			currentMusicPlaying = 0;
+			return;
+		}
+
+		SetMusicVolume(allMusic[currentMusicPlaying],
+			std::pow(getSettings().musicVolume * getSettings().masterVolume, 1.0));
+
+		UpdateMusicStream(allMusic[currentMusicPlaying]);
 	}
 
 	void playSound(int sound, float volume) {
@@ -58,5 +111,15 @@ namespace Audio {
 
 		SetSoundVolume(allSounds[sound], volume);
 		PlaySound(allSounds[sound]);
+	}
+	void stopAllMusic()
+	{
+		StopMusicStream(allMusic[currentMusicPlaying]);
+		currentMusicPlaying = 0;
+	}
+	bool Audio::isMusicPlaying()
+	{
+		if (!currentMusicPlaying) { return 0; }
+		return IsAudioStreamPlaying(allMusic[currentMusicPlaying].stream);
 	}
 }
