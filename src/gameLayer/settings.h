@@ -13,6 +13,23 @@ struct Settings {
 		masterVolume = Clamp(masterVolume, 0.f, 1.f);
 		soundsVolume = Clamp(soundsVolume, 0.f, 1.f);
 	}
+
+	// the following two actions will allow us to check if two object settings are the same
+	bool operator ==(const Settings &other) const {
+		return musicVolume == other.musicVolume &&
+			masterVolume == other.masterVolume &&
+			soundsVolume == other.soundsVolume;
+	}
+
+	bool operator !=(const Settings &other) const {
+		return !(*this == other);
+	}
 };
 
 Settings &getSettings();
+
+void saveSettings();
+
+void loadSettings();
+
+void updateSettings();
