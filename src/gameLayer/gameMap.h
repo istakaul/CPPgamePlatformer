@@ -13,4 +13,7 @@ struct GameMap {
 
 	Block &getBlockUnsafe(int x, int y);
 	Block *getBlockSafe(int x, int y);
+
+	int desertStart = 0;
+	int desertEnd = 0;
 };

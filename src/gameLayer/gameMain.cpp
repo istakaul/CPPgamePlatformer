@@ -21,6 +21,7 @@
 #include "settings.h"
 #include "audio.h"
 #include "drawBackground.h"
+#include "randomStuff.h"
 
 struct GameData {
 	GameMap gameMap;
@@ -68,8 +69,23 @@ bool initGame()
 	assetManager.loadAll();
 	loadSettings();
 
-	gameData.gameMap.create(600, 300);
+	const int mapWidth = 600;
+	const int mapHeight = 300;
+	gameData.gameMap.create(mapWidth, mapHeight);
+
+#pragma region 2nd background position
+	std::ranlux24_base rng(std::random_device{}());
+
+	int desertStart = getRandomInt(rng, 100, mapWidth - 100);
+	int desertEnd = desertStart + 100 + getRandomInt(rng, 0, 100);
+	if (desertEnd > mapWidth) { desertEnd = mapWidth; }
+
+	gameData.gameMap.desertStart = desertStart;
+	gameData.gameMap.desertEnd = desertEnd;
+
+#pragma endregion
 	
+#pragma region Placed Tiles
 	gameData.gameMap.getBlockUnsafe(0, 0).type = Block::dirt;
 	gameData.gameMap.getBlockUnsafe(19, 125).type = Block::dirt;
 	gameData.gameMap.getBlockUnsafe(20, 125).type = Block::dirt;
@@ -87,10 +103,15 @@ bool initGame()
 	gameData.gameMap.getBlockUnsafe(32, 126).type = Block::dirt;
 	gameData.gameMap.getBlockUnsafe(33, 126).type = Block::dirt;
 	gameData.gameMap.getBlockUnsafe(34, 126).type = Block::dirt;
+	for (int i = 35; i < 500; i++) {
+		gameData.gameMap.getBlockUnsafe(i, 126).type = Block::dirt;
+	}
+
 	gameData.gameMap.getBlockUnsafe(1, 1).type = Block::grass;
 	gameData.gameMap.getBlockUnsafe(2, 2).type = Block::blueRubyBlock;
 	gameData.gameMap.getBlockUnsafe(3, 3).type = Block::door;
 	gameData.gameMap.getBlockUnsafe(4, 4).type = Block::platform;
+#pragma endregion
 
 	gameData.camera.target = { 20.f, 120.f }; // world-space center of view
 	gameData.camera.rotation = 0.f; // no rotation
@@ -235,9 +256,29 @@ bool updateGame()
 	if (gameData.creativeSelectedBlock >= Block::BLOCKS_COUNT) { gameData.creativeSelectedBlock = Block::BLOCKS_COUNT - 1; }
 
 	levelDesignInput(blockX, blockY);
-	gameData.background.draw(deltaTime, assetManager, gameData.camera,
-		{ (float)gameData.gameMap.w, (float)gameData.gameMap.h });
 
+	// set and draw the background
+#pragma region background
+	{
+		int backgroundType = DrawBackground::forest;
+
+		if (gameData.player.getPosition().x > gameData.gameMap.desertStart &&
+			gameData.player.getPosition().x < gameData.gameMap.desertEnd
+			) 
+		{
+			backgroundType = DrawBackground::desert;
+		}
+
+		if (gameData.player.getPosition().y > 130) {
+			backgroundType = DrawBackground::cave;
+		}
+
+		gameData.background.setBackground(backgroundType);
+
+		gameData.background.draw(deltaTime, assetManager, gameData.camera,
+			{ (float)gameData.gameMap.w, (float)gameData.gameMap.h });
+	}
+#pragma endregion
 	BeginMode2D(gameData.camera);
 
 	for (int y = 0; y < gameData.gameMap.h; y++) {
