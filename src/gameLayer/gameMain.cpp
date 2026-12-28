@@ -20,10 +20,12 @@
 #include "items.h"
 #include "settings.h"
 #include "audio.h"
+#include "drawBackground.h"
 
 struct GameData {
 	GameMap gameMap;
 	Camera2D camera;
+	DrawBackground background;
 
 	int creativeSelectedBlock = Block::air; // currently selected block
 
@@ -233,6 +235,8 @@ bool updateGame()
 	if (gameData.creativeSelectedBlock >= Block::BLOCKS_COUNT) { gameData.creativeSelectedBlock = Block::BLOCKS_COUNT - 1; }
 
 	levelDesignInput(blockX, blockY);
+	gameData.background.draw(deltaTime, assetManager, gameData.camera,
+		{ (float)gameData.gameMap.w, (float)gameData.gameMap.h });
 
 	BeginMode2D(gameData.camera);
 
