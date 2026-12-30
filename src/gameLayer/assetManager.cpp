@@ -13,6 +13,11 @@ void AssetManager::loadAll() {
 	snowBG = LoadTexture(RESOURCES_PATH "snowBG.png");
 	caveBG = LoadTexture(RESOURCES_PATH "caveBG.png");
 
+	playerFeet = LoadTexture(RESOURCES_PATH "body/player_feet.png");
+	playerBack = LoadTexture(RESOURCES_PATH "body/player_back.png");
+	playerFront = LoadTexture(RESOURCES_PATH "body/player_front.png");
+	playerHead = LoadTexture(RESOURCES_PATH "body/player_head.png");
+
 	// optional blur the background
 	//SetTextureFilter(forestBG, TEXTURE_FILTER_TRILINEAR);
 }

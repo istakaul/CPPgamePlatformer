@@ -152,12 +152,51 @@ bool updateGame()
 #pragma region player movement
 
 	static float CAMERA_SPEED = 10;
-	if (IsKeyDown(KEY_LEFT)) { gameData.player.physics.transform.pos.x -= CAMERA_SPEED * deltaTime; }
-	if (IsKeyDown(KEY_RIGHT)) { gameData.player.physics.transform.pos.x += CAMERA_SPEED * deltaTime; }
-	if (IsKeyDown(KEY_UP)) { gameData.player.physics.transform.pos.y -= CAMERA_SPEED * deltaTime; }
-	if (IsKeyDown(KEY_DOWN)) { gameData.player.physics.transform.pos.y += CAMERA_SPEED * deltaTime; }
+	static bool creative = false;
 
-	if (IsKeyDown(KEY_SPACE)) { gameData.player.physics.jump(10); }
+	{
+		bool moving = 0;
+		bool falling = 0;
+
+		if (IsKeyDown(KEY_LEFT)) {
+			gameData.player.physics.transform.pos.x -= CAMERA_SPEED * deltaTime;
+			moving = true;
+			gameData.player.animations.movingLeft = true;
+		}
+
+		if (IsKeyDown(KEY_RIGHT)) { 
+			gameData.player.physics.transform.pos.x += CAMERA_SPEED * deltaTime;
+			moving = true;
+			gameData.player.animations.movingLeft = false;
+		}
+
+		if (creative) {
+
+			if (IsKeyDown(KEY_UP)) { gameData.player.physics.transform.pos.y -= CAMERA_SPEED * deltaTime; moving = true; }
+			if (IsKeyDown(KEY_DOWN)) { gameData.player.physics.transform.pos.y += CAMERA_SPEED * deltaTime; moving = true; }
+		}
+
+		if (IsKeyDown(KEY_SPACE)) { gameData.player.physics.jump(12); }
+
+		if (gameData.player.physics.downTouch) {
+			falling = 0;
+		}
+		else {
+			falling = 1;
+		}
+
+		if (falling) {
+			gameData.player.animations.setAnimation(2);
+		}
+		else if (moving) {
+			gameData.player.animations.setAnimation(1);
+		}
+		else {
+			gameData.player.animations.setAnimation(0);
+		}
+
+		gameData.player.animations.update(deltaTime, 0.08, 7);
+	}
 
 #pragma endregion
 
@@ -172,8 +211,8 @@ bool updateGame()
 		entity.physics.updateFinal();
 
 		};
-	
-	updateEntityPhysics(gameData.player, false);
+
+	updateEntityPhysics(gameData.player, !creative);
 
 	gameData.camera.target = gameData.player.physics.transform.pos;
 
@@ -375,14 +414,16 @@ bool updateGame()
 	// move the sprite so that the bottom of the sprite matches the bottom of the collider
 	playerSprite.pos.y -= (playerSprite.h - gameData.player.physics.transform.h) / 2;
 
-	DrawTexturePro(
-		assetManager.player,
-		{0,0, (float)assetManager.player.width, (float)assetManager.player.height},
-		playerSprite.getAABB(), // dest
-		{0,0}, // origin (top-left corner)
-		0.0f, // rotation
-		WHITE // tint
-	);
+	//DrawTexturePro(
+	//	assetManager.player,
+	//	{0,0, (float)assetManager.player.width, (float)assetManager.player.height},
+	//	playerSprite.getAABB(), // dest
+	//	{0,0}, // origin (top-left corner)
+	//	0.0f, // rotation
+	//	WHITE // tint
+	//);
+
+	gameData.player.render(assetManager);
 	
 	// draw the outline to see what the real collider is
 	DrawRectangleLinesEx(gameData.player.physics.transform.getAABB(), 0.1, { 20, 101, 250, 120 });
@@ -392,7 +433,7 @@ bool updateGame()
 	
 	EndMode2D();
 
-	showImgui(isShowImgui);
+	showImgui(isShowImgui, creative);
 
 	DrawFPS(10, 10);
 
@@ -444,13 +485,15 @@ void levelDesignInput(int blockX, int blockY)
 		}
 }
 
-void showImgui(bool isShowImgui)
+void showImgui(bool isShowImgui, bool &creative)
 {
 	if (isShowImgui) {
 		ImGui::Begin("Game Control");
 
 		ImGui::SliderFloat("Camera zoom:", &gameData.camera.zoom, 1, 150);
 		ImGui::SliderFloat("Camera speed", &CAMERA_SPEED, 5, 30);
+		//std::cout << "creative:" << creative;
+		ImGui::Checkbox("Creative:", &creative);
 
 		if(ImGui::Button("Hurt a slime")) {
 			for (auto &e : gameData.entities.entities) {

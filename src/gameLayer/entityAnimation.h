@@ -8,6 +8,9 @@ struct EntityAnimation {
 	// timer to move between frames. When it reaches 0 we move to the next frame
 	float timer = 0;
 
+	// move the player direction depending on if we move left or right
+	bool movingLeft = 0;
+
 	void update(float deltaTime, float frameDuration, int framesCount) {
 		timer -= deltaTime;
 
